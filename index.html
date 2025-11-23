@@ -1,0 +1,555 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Contract Signature Generator</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      line-height: 1.6;
+      color: #2d2d2d;
+      background: linear-gradient(135deg, #f8f8f8 0%, #e8e8e8 100%);
+      min-height: 100vh;
+      padding: 20px;
+    }
+    
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+    
+    .header {
+      background: linear-gradient(135deg, #2d2d2d 0%, #1a1a1a 100%);
+      backdrop-filter: blur(10px);
+      border-radius: 20px;
+      padding: 30px;
+      margin-bottom: 25px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      text-align: center;
+    }
+    
+    .header h1 {
+      color: white;
+      font-size: 2rem;
+      margin-bottom: 10px;
+    }
+    
+    .header .gold-text {
+      color: #bc9c22;
+    }
+    
+    .header p {
+      font-size: 1.1rem;
+      color: rgba(255, 255, 255, 0.9);
+    }
+    
+    .card {
+      background: rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(15px);
+      border-radius: 20px;
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+      margin-bottom: 30px;
+    }
+    
+    .form-section h2 {
+      color: #1a1a1a;
+      margin-bottom: 25px;
+      font-size: 1.6rem;
+      border-bottom: 3px solid #bc9c22;
+      padding-bottom: 8px;
+    }
+    
+    .form-group {
+      margin-bottom: 25px;
+    }
+    
+    .form-group label {
+      display: block;
+      font-weight: 600;
+      color: #2d2d2d;
+      margin-bottom: 8px;
+      font-size: 15px;
+    }
+    
+    .form-group input,
+    .form-group select {
+      width: 100%;
+      padding: 12px 15px;
+      border: 2px solid rgba(188, 156, 34, 0.3);
+      border-radius: 10px;
+      font-size: 16px;
+      background: rgba(255, 255, 255, 0.9);
+      transition: all 0.3s ease;
+    }
+    
+    .form-group input:focus,
+    .form-group select:focus {
+      outline: none;
+      border-color: #bc9c22;
+      box-shadow: 0 0 10px rgba(188, 156, 34, 0.3);
+      background: #ffffff;
+    }
+    
+    .signature-pad-container {
+      margin-top: 10px;
+    }
+    
+    .signature-pad {
+      width: 100%;
+      height: 200px;
+      border: 3px solid rgba(188, 156, 34, 0.5);
+      border-radius: 10px;
+      background: white;
+      cursor: crosshair;
+      touch-action: none;
+      display: block;
+      box-sizing: border-box;
+      transition: border-color 0.3s ease;
+    }
+    
+    .signature-pad:hover {
+      border-color: #bc9c22;
+    }
+    
+    .signature-controls {
+      display: flex;
+      gap: 15px;
+      margin-top: 15px;
+    }
+    
+    .btn {
+      padding: 12px 28px;
+      border: none;
+      border-radius: 25px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      position: relative;
+      overflow: hidden;
+      min-width: 120px;
+    }
+    
+    .btn:before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+      transition: left 0.5s;
+    }
+    
+    .btn:hover:not(:disabled):before {
+      left: 100%;
+    }
+    
+    .btn-clear {
+      background: linear-gradient(135deg, #8a7319, #6b5a16);
+      color: white;
+    }
+    
+    .btn-clear:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-generate {
+      background: linear-gradient(135deg, #bc9c22, #a68a1e);
+      color: white;
+      width: 100%;
+      padding: 15px 40px;
+      font-size: 16px;
+      margin-top: 20px;
+    }
+    
+    .btn-generate:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(188, 156, 34, 0.3);
+    }
+    
+    .btn-generate.glow {
+      animation: glow 2s infinite;
+      box-shadow: 0 0 20px rgba(188, 156, 34, 0.6);
+    }
+    
+    @keyframes glow {
+      0%, 100% { 
+        box-shadow: 0 0 20px rgba(188, 156, 34, 0.6);
+        transform: translateY(-2px);
+      }
+      50% { 
+        box-shadow: 0 0 30px rgba(188, 156, 34, 0.8);
+        transform: translateY(-3px);
+      }
+    }
+    
+    .preview-section h3 {
+      color: #1a1a1a;
+      font-size: 1.4rem;
+      margin-bottom: 15px;
+      border-bottom: 2px solid #bc9c22;
+      padding-bottom: 8px;
+    }
+    
+    .info-box {
+      background: linear-gradient(135deg, #fefcf0 0%, #faf6e8 100%);
+      border-left: 4px solid #bc9c22;
+      padding: 15px 20px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #2d2d2d;
+      box-shadow: 0 5px 15px rgba(188, 156, 34, 0.1);
+    }
+    
+    .preview-box {
+      background: #ffffff;
+      border: 2px solid #bc9c22;
+      border-radius: 10px;
+      padding: 25px;
+      margin-bottom: 20px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+    }
+    
+    .code-output {
+      background: #2d2d2d;
+      color: #f8f8f2;
+      padding: 20px;
+      border-radius: 10px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+      max-height: 400px;
+      overflow-y: auto;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+    
+    .btn-copy {
+      background: linear-gradient(135deg, #bc9c22, #d4af37);
+      color: white;
+      width: 100%;
+      margin-top: 15px;
+    }
+    
+    .btn-copy:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(188, 156, 34, 0.3);
+    }
+    
+    .btn-copy.copied {
+      background: linear-gradient(135deg, #d4af37, #bc9c22);
+    }
+    
+    @media (max-width: 768px) {
+      .container {
+        padding: 15px;
+      }
+      
+      .header, .card {
+        padding: 20px;
+      }
+      
+      .header h1 {
+        font-size: 1.6rem;
+      }
+      
+      .signature-pad {
+        height: 180px;
+      }
+      
+      .btn {
+        padding: 10px 20px;
+        font-size: 14px;
+      }
+    }
+    
+    @media (max-width: 480px) {
+      .header h1 {
+        font-size: 1.4rem;
+      }
+      
+      .signature-pad {
+        height: 150px;
+      }
+      
+      .signature-controls {
+        flex-direction: column;
+      }
+      
+      .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>Contract <span class="gold-text">Signature</span> Generator</h1>
+      <p>Create professional signature boxes for framework agreements</p>
+    </div>
+    
+    <div class="card">
+      <div class="form-section">
+        <h2>Signer Information</h2>
+        
+        <div class="form-group">
+          <label for="signerName">Full Name *</label>
+          <input type="text" id="signerName" placeholder="e.g., John Smith" required>
+        </div>
+        
+        <div class="form-group">
+          <label for="signerPosition">Position *</label>
+          <select id="signerPosition" required>
+            <option value="">Select a position...</option>
+            <option value="Director">Director</option>
+            <option value="Manager">Manager</option>
+            <option value="Managing Director">Managing Director</option>
+            <option value="Operations Manager">Operations Manager</option>
+            <option value="Project Manager">Project Manager</option>
+            <option value="Chief Executive Officer">Chief Executive Officer</option>
+            <option value="Chief Financial Officer">Chief Financial Officer</option>
+            <option value="Partner">Partner</option>
+            <option value="Senior Partner">Senior Partner</option>
+            <option value="Authorized Signatory">Authorized Signatory</option>
+          </select>
+        </div>
+        
+        <div class="form-group">
+          <label for="signaturePad">Signature *</label>
+          <div class="signature-pad-container">
+            <canvas id="signaturePad" class="signature-pad" width="600" height="200"></canvas>
+            <div class="signature-controls">
+              <button class="btn btn-clear" onclick="clearSignature()">Clear Signature</button>
+            </div>
+          </div>
+        </div>
+        
+        <button class="btn btn-generate glow" onclick="generateSignature()">Generate Signature Box</button>
+      </div>
+    </div>
+    
+    <div class="card" id="outputSection" style="display: none;">
+      <div class="preview-section">
+        <h2>Generated Output</h2>
+        <div class="info-box">
+          Your signature box has been generated successfully. Review the preview below and copy the HTML code to use in your documents.
+        </div>
+        
+        <h3>Preview</h3>
+        <div class="preview-box" id="previewBox"></div>
+        
+        <h3 style="margin-top: 30px;">HTML Code</h3>
+        <div class="code-output" id="htmlOutput"></div>
+        <button class="btn btn-copy" onclick="copyToClipboard()">Copy HTML Code</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const canvas = document.getElementById('signaturePad');
+    const ctx = canvas.getContext('2d');
+    let isDrawing = false;
+    let signatureData = null;
+
+    // Set up canvas for high DPI displays
+    const dpr = window.devicePixelRatio || 1;
+    const rect = canvas.getBoundingClientRect();
+    canvas.width = rect.width * dpr;
+    canvas.height = rect.height * dpr;
+    ctx.scale(dpr, dpr);
+    canvas.style.width = rect.width + 'px';
+    canvas.style.height = rect.height + 'px';
+
+    ctx.strokeStyle = '#000';
+    ctx.lineWidth = 2;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    function getMousePos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / dpr / rect.width;
+      const scaleY = canvas.height / dpr / rect.height;
+      
+      return {
+        x: (e.clientX - rect.left) * scaleX,
+        y: (e.clientY - rect.top) * scaleY
+      };
+    }
+
+    function getTouchPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / dpr / rect.width;
+      const scaleY = canvas.height / dpr / rect.height;
+      
+      return {
+        x: (e.touches[0].clientX - rect.left) * scaleX,
+        y: (e.touches[0].clientY - rect.top) * scaleY
+      };
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+      isDrawing = true;
+      const pos = getMousePos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    });
+
+    canvas.addEventListener('mousemove', (e) => {
+      if (!isDrawing) return;
+      const pos = getMousePos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('mouseup', () => {
+      isDrawing = false;
+      signatureData = canvas.toDataURL('image/png');
+    });
+
+    canvas.addEventListener('mouseleave', () => {
+      isDrawing = false;
+    });
+
+    // Touch events
+    canvas.addEventListener('touchstart', (e) => {
+      e.preventDefault();
+      isDrawing = true;
+      const pos = getTouchPos(e);
+      ctx.beginPath();
+      ctx.moveTo(pos.x, pos.y);
+    });
+
+    canvas.addEventListener('touchmove', (e) => {
+      e.preventDefault();
+      if (!isDrawing) return;
+      const pos = getTouchPos(e);
+      ctx.lineTo(pos.x, pos.y);
+      ctx.stroke();
+    });
+
+    canvas.addEventListener('touchend', (e) => {
+      e.preventDefault();
+      isDrawing = false;
+      signatureData = canvas.toDataURL('image/png');
+    });
+
+    function clearSignature() {
+      ctx.clearRect(0, 0, canvas.width / dpr, canvas.height / dpr);
+      signatureData = null;
+    }
+
+    function generateSignature() {
+      const name = document.getElementById('signerName').value.trim();
+      const position = document.getElementById('signerPosition').value;
+      
+      if (!name) {
+        alert('Please enter a name');
+        return;
+      }
+      
+      if (!position) {
+        alert('Please select a position');
+        return;
+      }
+      
+      if (!signatureData) {
+        alert('Please provide a signature');
+        return;
+      }
+
+      const signatureBoxHTML = `<div class="digital-sig-box" style="flex: 1; border: 1px solid #333; padding: 20px; background: #fff;">
+  <div style="font-family: Arial, sans-serif; font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Name</div>
+  <div style="font-family: Arial, sans-serif; font-size: 14px; font-weight: bold; color: #222; margin-bottom: 4px;">${name}</div>
+  <div style="font-family: Arial, sans-serif; font-size: 12px; color: #555; margin-bottom: 15px;">${position}</div>
+  <div style="font-family: Arial, sans-serif; font-size: 12px; color: #555; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 8px;">Signature</div>
+  <div style="border: 1px solid #ccc; min-height: 80px; background: #fafafa; display: flex; align-items: center; justify-content: center; padding: 15px;">
+    <img src="${signatureData}" alt="Signature" style="max-width: 100%; max-height: 70px; height: auto; width: auto;">
+  </div>
+</div>`;
+
+      document.getElementById('previewBox').innerHTML = signatureBoxHTML;
+      document.getElementById('htmlOutput').textContent = signatureBoxHTML;
+      document.getElementById('outputSection').style.display = 'block';
+      
+      // Scroll to output
+      document.getElementById('outputSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    function copyToClipboard() {
+      const htmlCode = document.getElementById('htmlOutput').textContent;
+      
+      // Try modern clipboard API first
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(htmlCode).then(() => {
+          const btn = document.querySelector('.btn-copy');
+          const originalText = btn.textContent;
+          btn.textContent = 'Copied to Clipboard';
+          btn.classList.add('copied');
+          
+          setTimeout(() => {
+            btn.textContent = originalText;
+            btn.classList.remove('copied');
+          }, 2000);
+        }).catch(err => {
+          console.error('Clipboard API failed:', err);
+          fallbackCopy(htmlCode);
+        });
+      } else {
+        // Fallback for browsers without clipboard API
+        fallbackCopy(htmlCode);
+      }
+    }
+    
+    function fallbackCopy(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.top = '0';
+      textarea.style.left = '0';
+      textarea.style.width = '2em';
+      textarea.style.height = '2em';
+      textarea.style.padding = '0';
+      textarea.style.border = 'none';
+      textarea.style.outline = 'none';
+      textarea.style.boxShadow = 'none';
+      textarea.style.background = 'transparent';
+      document.body.appendChild(textarea);
+      textarea.focus();
+      textarea.select();
+      
+      try {
+        const successful = document.execCommand('copy');
+        if (successful) {
+          const btn = document.querySelector('.btn-copy');
+          const originalText = btn.textContent;
+          btn.textContent = 'Copied to Clipboard';
+          btn.classList.add('copied');
+          
+          setTimeout(() => {
+            btn.textContent = originalText;
+            btn.classList.remove('copied');
+          }, 2000);
+        } else {
+          alert('Failed to copy. Please select the code and copy manually (Ctrl+C or Cmd+C).');
+        }
+      } catch (err) {
+        console.error('Fallback copy failed:', err);
+        alert('Failed to copy. Please select the code and copy manually (Ctrl+C or Cmd+C).');
+      }
+      
+      document.body.removeChild(textarea);
+    }
+  </script>
+</body>
+</html>
